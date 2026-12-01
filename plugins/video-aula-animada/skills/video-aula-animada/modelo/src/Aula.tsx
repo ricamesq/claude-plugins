@@ -18,7 +18,8 @@ const COR = {fundo: '#0A1420', texto: '#E8EEF2', apagado: '#9FB3C8', rotulo: '#4
 
 type Cena = {
 	tipo: 'imagem' | 'conta' | 'barras' | 'cartoes' | 'fecho'; duracao: number; legenda?: string;
-	audio?: string; // narração da cena (gerada por npm run narracao, ou gravada pelo aluno), toca do início da cena
+	audio?: string; // narração da cena (gerada por npm run narracao), toca do início da cena
+	duracao_minima?: number; // a narração automática não deixa a cena mais curta que isto
 	legenda_trechos?: {em: number; texto: string}[];
 	imagem?: string; pulso?: number; titulo?: string; subtitulo?: string;
 	rotulos?: {em: number; texto: string; x: number; y: number}[];
@@ -220,7 +221,8 @@ export const Aula: React.FC = () => {
 					<Sequence key={i} from={ini} durationInFrames={q(c.duracao)}>
 						<Tipo c={c}/>
 						<Legenda c={c}/>
-						{c.audio && <Audio src={staticFile(c.audio)}/>}
+						{/* com narração gravada pelo aluno (campo global), o áudio por cena não toca, para não sobrepor */}
+						{!narracao && c.audio && <Audio src={staticFile(c.audio)}/>}
 					</Sequence>
 				);
 				ini += q(c.duracao);

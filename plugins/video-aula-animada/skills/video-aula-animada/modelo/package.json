@@ -4,7 +4,8 @@
   "scripts": {
     "estudio": "remotion studio src/index.ts",
     "narracao": "node narra.mjs",
-    "video": "remotion render src/index.ts Aula saida/aula.mp4"
+    "video": "remotion render src/index.ts Aula saida/aula.mp4 && node confere-audio.mjs saida/aula.mp4",
+    "video-mudo": "remotion render src/index.ts Aula saida/aula.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.541",

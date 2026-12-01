@@ -33,9 +33,9 @@ Trabalhe com o aluno nesta ordem, sem pular etapas:
 5. **Conferir no Studio** (`npm run estudio`) se cada rótulo aponta para a estrutura certa e se nada fica
    escondido atrás da legenda.
 6. **Narrar** (`npm run narracao`), a não ser que o aluno tenha gravado a própria voz (ver Narração).
-7. **Gerar o vídeo** (`npm run video`) e **conferir o som**: o arquivo precisa ter trilha de áudio
-   (`ffprobe -v error -show_entries stream=codec_type saida/aula.mp4` mostra `audio`). Vídeo sem áudio só sai
-   quando o aluno pedir isso.
+7. **Gerar o vídeo** (`npm run video`). No fim, o próprio comando confere se o vídeo tem trilha de áudio
+   (`confere-audio.mjs`, sem precisar de FFmpeg) e para com erro se estiver mudo. Vídeo sem áudio só a pedido do
+   aluno, com `npm run video-mudo`.
 
 ## Tipos de cena
 
@@ -63,15 +63,19 @@ vermelho para a barra). Para trocar, acrescente `"cores": {"resultado": "#..."}`
 
 ## Narração
 
-- **Automática e gratuita (padrão):** `npm run narracao` lê a `legenda` de cada cena com a voz do próprio
-  computador (Microsoft Maria, pt-BR, no Windows; Luciana no Mac), sem internet e sem chave, grava
-  `public/narracao/cena-NN.wav`, põe o campo `audio` em cada cena e ajusta `duracao` ao tamanho da fala. O
-  roteiro de antes fica em `public/roteiro.antes-da-narracao.json`. Depois de mudar o texto de uma cena, rode de
-  novo. Se o Windows não tiver voz pt-BR, o script avisa: o aluno instala em Configurações, Hora e idioma, Fala.
+- **Automática e gratuita (padrão):** `npm run narracao` lê a `legenda` de cada cena com a primeira voz pt-BR do
+  próprio computador (no Windows, em geral Microsoft Maria; no Mac, por exemplo Luciana), sem internet e sem
+  chave. Grava `public/narracao/cena-NN.wav`, põe o campo `audio` em cada cena e ajusta `duracao` ao tamanho da
+  fala, sem deixar a cena terminar antes do último elemento que entra nela nem abaixo de `duracao_minima`, se a
+  cena tiver esse campo. Tudo é gerado num rascunho e só trocado quando todas as cenas dão certo; cada execução
+  guarda o roteiro anterior em `public/roteiros-anteriores/` e substitui a pasta `public/narracao/` inteira (não
+  guarde outros arquivos nela). Depois de mudar o texto de uma cena, rode de novo: uma cena com `audio` antigo e
+  legenda nova tem a fala cortada ou desencontrada. Se faltar voz pt-BR, o script diz onde instalar.
 - **Sem narração** (só se o aluno pedir): a legenda conduz o vídeo. Com só o campo `legenda`, o texto é dividido
   em trechos iguais ao longo da cena. Ajuste `duracao` para dar tempo de ler (cerca de 3 palavras por segundo).
 - **Com a própria voz:** grave a leitura do roteiro inteiro no celular, salve como `public/narracao.mp3` e
-  acrescente `"narracao": "narracao.mp3"` no roteiro. Meça no áudio quanto dura cada cena e copie para `duracao`.
+  acrescente `"narracao": "narracao.mp3"` no roteiro (com esse campo, os áudios automáticos das cenas não tocam,
+  para não sobrepor). Meça no áudio quanto dura cada cena e copie para `duracao`.
   A divisão automática da legenda não acompanha pausas nem mudanças de ritmo. Para a legenda andar junto com a
   voz, troque `legenda` por `legenda_trechos`: `[{"em": 0, "texto": "O coração bate"}, {"em": 1.8, "texto":
   "cerca de setenta vezes por minuto"}]`, com o segundo em que cada trecho começa a ser falado. Faça o mesmo com
@@ -82,7 +86,9 @@ vermelho para a barra). Para trocar, acrescente `"cores": {"resultado": "#..."}`
 
 - **Nenhum dado nem imagem de paciente.** Isso vale também para foto de exame, prontuário ou caso real, mesmo sem
   nome.
-- **Todo número tem fonte.** A referência vai no fecho, no formato da ABNT.
+- **Todo número tem fonte.** A referência vai no fecho, no estilo Vancouver (o da área da saúde), por exemplo:
+  Hall JE, Hall ME. Guyton e Hall: tratado de fisiologia médica. 14a ed. Rio de Janeiro: GEN Guanabara Koogan; 2021.
+  Com mais de uma fonte, numere na ordem em que aparecem no vídeo.
 - **Imagem gerada por IA vem declarada** no fecho.
 - **O texto descreve o conceito,** sem frase de efeito e sem exagero.
 - **Licença:** o Remotion é gratuito para pessoa física e para empresa de até três pessoas. Acima disso, a

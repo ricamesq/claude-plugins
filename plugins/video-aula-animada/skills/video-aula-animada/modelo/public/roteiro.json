@@ -36,6 +36,6 @@
   {"tipo": "fecho", "duracao": 6,
    "linhas": [{"em": 0, "texto": "Débito cardíaco"},
               {"em": 0.3, "texto": "Ilustrações do coração geradas por IA (Nano Banana)"},
-              {"em": 0.6, "texto": "Valores de referência para adulto em repouso: HALL, J. E.; HALL, M. E. Guyton e Hall: tratado de fisiologia médica. 14. ed. Rio de Janeiro: GEN Guanabara Koogan, 2021."}]}
+              {"em": 0.6, "texto": "Valores de referência para adulto em repouso: Hall JE, Hall ME. Guyton e Hall: tratado de fisiologia médica. 14a ed. Rio de Janeiro: GEN Guanabara Koogan; 2021."}]}
  ]
 }
