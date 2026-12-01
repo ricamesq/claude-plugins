@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "estudio": "remotion studio src/index.ts",
+    "narracao": "node narra.mjs",
     "video": "remotion render src/index.ts Aula saida/aula.mp4"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 ---
 name: video-aula-animada
-description: Monta uma vídeo-aula curta e animada (1 a 3 minutos, 16:9) a partir de um roteiro em JSON, com imagens, rótulos que aparecem na hora certa, contas linha a linha, gráfico de barras, cartões de conceitos, legenda e narração opcional. Usa o Remotion, gratuito para estudantes. Use quando o aluno pedir para fazer um vídeo explicativo de um conceito (fisiologia, farmacologia, bioquímica, saúde coletiva), transformar um resumo em vídeo, ou adaptar o exemplo do débito cardíaco.
+description: Monta uma vídeo-aula curta e animada (1 a 3 minutos, 16:9) a partir de um roteiro em JSON, com imagens, rótulos que aparecem na hora certa, contas linha a linha, gráfico de barras, cartões de conceitos, legenda e narração automática gratuita (voz do próprio computador) ou gravada pelo aluno. Usa o Remotion, gratuito para estudantes. Use quando o aluno pedir para fazer um vídeo explicativo de um conceito (fisiologia, farmacologia, bioquímica, saúde coletiva), transformar um resumo em vídeo, ou adaptar o exemplo do débito cardíaco.
 ---
 
 # Vídeo-aula animada
@@ -10,10 +10,13 @@ vídeo sai com o mesmo padrão visual.
 
 ## Preparar o computador (uma vez)
 
-1. Instalar o Node.js LTS (nodejs.org).
-2. Copiar a pasta `modelo/` para um lugar de trabalho, abrir um terminal dentro dela e rodar `npm install`.
-3. Conferir com `npm run estudio`: abre o Remotion Studio no navegador com o exemplo, para ver e ajustar ao vivo.
-4. Para gerar o arquivo: `npm run video`. O vídeo sai em `saida/aula.mp4`.
+O aluno não precisa abrir terminal: você (o agente) roda os comandos e pede permissão quando o app exigir.
+
+1. Conferir se o Node.js LTS está instalado (`node --version`); se não estiver, oriente o aluno a instalar pelo
+   site nodejs.org.
+2. Copiar a pasta `modelo/` para um lugar de trabalho do aluno e rodar `npm install` dentro dela.
+3. Para o aluno ver e ajustar ao vivo: `npm run estudio` (abre o Remotion Studio no navegador com o exemplo).
+4. Para gerar o arquivo: `npm run narracao` e depois `npm run video`. O vídeo sai em `saida/aula.mp4`, com som.
 
 ## Como montar uma aula nova
 
@@ -29,7 +32,10 @@ Trabalhe com o aluno nesta ordem, sem pular etapas:
 4. **Preencher `public/roteiro.json`** com os tipos de cena abaixo.
 5. **Conferir no Studio** (`npm run estudio`) se cada rótulo aponta para a estrutura certa e se nada fica
    escondido atrás da legenda.
-6. **Gerar o vídeo** (`npm run video`).
+6. **Narrar** (`npm run narracao`), a não ser que o aluno tenha gravado a própria voz (ver Narração).
+7. **Gerar o vídeo** (`npm run video`) e **conferir o som**: o arquivo precisa ter trilha de áudio
+   (`ffprobe -v error -show_entries stream=codec_type saida/aula.mp4` mostra `audio`). Vídeo sem áudio só sai
+   quando o aluno pedir isso.
 
 ## Tipos de cena
 
@@ -55,10 +61,15 @@ do rótulo aparece à esquerda, então deixe o lado esquerdo da imagem livre.
 **Cores:** uma cor para cada função, a mesma no vídeo todo (âmbar para resultado, verde-azulado para rótulo,
 vermelho para a barra). Para trocar, acrescente `"cores": {"resultado": "#..."}` no roteiro.
 
-## Narração (opcional)
+## Narração
 
-- **Sem narração:** a legenda conduz o vídeo. Com só o campo `legenda`, o texto é dividido em trechos iguais
-  ao longo da cena. Ajuste `duracao` para dar tempo de ler (cerca de 3 palavras por segundo).
+- **Automática e gratuita (padrão):** `npm run narracao` lê a `legenda` de cada cena com a voz do próprio
+  computador (Microsoft Maria, pt-BR, no Windows; Luciana no Mac), sem internet e sem chave, grava
+  `public/narracao/cena-NN.wav`, põe o campo `audio` em cada cena e ajusta `duracao` ao tamanho da fala. O
+  roteiro de antes fica em `public/roteiro.antes-da-narracao.json`. Depois de mudar o texto de uma cena, rode de
+  novo. Se o Windows não tiver voz pt-BR, o script avisa: o aluno instala em Configurações, Hora e idioma, Fala.
+- **Sem narração** (só se o aluno pedir): a legenda conduz o vídeo. Com só o campo `legenda`, o texto é dividido
+  em trechos iguais ao longo da cena. Ajuste `duracao` para dar tempo de ler (cerca de 3 palavras por segundo).
 - **Com a própria voz:** grave a leitura do roteiro inteiro no celular, salve como `public/narracao.mp3` e
   acrescente `"narracao": "narracao.mp3"` no roteiro. Meça no áudio quanto dura cada cena e copie para `duracao`.
   A divisão automática da legenda não acompanha pausas nem mudanças de ritmo. Para a legenda andar junto com a
