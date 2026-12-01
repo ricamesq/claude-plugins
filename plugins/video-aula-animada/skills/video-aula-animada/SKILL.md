@@ -64,12 +64,15 @@ vermelho para a barra). Para trocar, acrescente `"cores": {"resultado": "#..."}`
 ## Narração
 
 - **Automática e gratuita (padrão):** `npm run narracao` lê a `legenda` de cada cena com a primeira voz pt-BR do
-  próprio computador (no Windows, em geral Microsoft Maria; no Mac, por exemplo Luciana), sem internet e sem
-  chave. Grava `public/narracao/cena-NN.wav`, põe o campo `audio` em cada cena e ajusta `duracao` ao tamanho da
-  fala, sem deixar a cena terminar antes do último elemento que entra nela nem abaixo de `duracao_minima`, se a
-  cena tiver esse campo. Tudo é gerado num rascunho e só trocado quando todas as cenas dão certo; cada execução
-  guarda o roteiro anterior em `public/roteiros-anteriores/` e substitui a pasta `public/narracao/` inteira (não
-  guarde outros arquivos nela). Depois de mudar o texto de uma cena, rode de novo: uma cena com `audio` antigo e
+  próprio computador, sem internet e sem chave. Foi testada no Windows (voz Microsoft Maria); no Mac o caminho
+  existe, com o comando `say`, mas ainda não foi testado: se der erro no Mac, grave a própria voz. Grava
+  `public/narracao/cena-NN.wav`, põe o campo `audio` em cada cena e ajusta `duracao` ao tamanho da fala, sem
+  deixar a cena terminar antes do último elemento que entra nela nem abaixo de `duracao_minima`, se a cena tiver
+  esse campo. Cena sem legenda precisa de `duracao`. Tudo é gerado num rascunho e só trocado quando todas as
+  cenas dão certo. Antes de narrar de novo um projeto que já tem narração, diga ao aluno que o roteiro e os
+  áudios atuais vão para `narracoes-anteriores/` (uma pasta por execução, com data), de onde voltam copiando
+  `roteiro.json` e a pasta `narracao` para `public/`; a pasta `public/narracao/` é trocada inteira (não guarde
+  outros arquivos nela). Depois de mudar o texto de uma cena, rode de novo: uma cena com `audio` antigo e
   legenda nova tem a fala cortada ou desencontrada. Se faltar voz pt-BR, o script diz onde instalar.
 - **Sem narração** (só se o aluno pedir): a legenda conduz o vídeo. Com só o campo `legenda`, o texto é dividido
   em trechos iguais ao longo da cena. Ajuste `duracao` para dar tempo de ler (cerca de 3 palavras por segundo).
@@ -86,13 +89,16 @@ vermelho para a barra). Para trocar, acrescente `"cores": {"resultado": "#..."}`
 
 - **Nenhum dado nem imagem de paciente.** Isso vale também para foto de exame, prontuário ou caso real, mesmo sem
   nome.
-- **Todo número tem fonte.** A referência vai no fecho, no estilo Vancouver (o da área da saúde), por exemplo:
-  Hall JE, Hall ME. Guyton e Hall: tratado de fisiologia médica. 14a ed. Rio de Janeiro: GEN Guanabara Koogan; 2021.
-  Com mais de uma fonte, numere na ordem em que aparecem no vídeo.
+- **Todo número tem fonte, no estilo Vancouver** (o da área da saúde). A cena onde o número aparece pela
+  primeira vez traz a chamada numérica entre parênteses, por exemplo no título: `"titulo": "Volume sistólico
+  (1)"`. O fecho lista as referências na ordem das chamadas, por exemplo: `1. Hall JE, Hall ME. Guyton e Hall:
+  tratado de fisiologia médica. 14a ed. Rio de Janeiro: GEN Guanabara Koogan; 2021.` A mesma fonte, citada de
+  novo, repete o mesmo número.
 - **Imagem gerada por IA vem declarada** no fecho.
 - **O texto descreve o conceito,** sem frase de efeito e sem exagero.
-- **Licença:** o Remotion é gratuito para pessoa física e para empresa de até três pessoas. Acima disso, a
-  empresa precisa da licença paga (remotion.dev/docs/license/pricing).
+- **Licença:** o Remotion tem licença própria, gratuita em alguns casos e paga em outros. Para o trabalho de
+  aula do aluno, como pessoa física, é gratuito. Uso por empresa, instituição ou órgão público depende das
+  condições publicadas em remotion.dev/license: confira lá antes de usar fora da aula.
 - **Rede:** as fontes Rubik e Public Sans são baixadas do Google Fonts na hora de gerar o vídeo, então gere com
   internet.
 

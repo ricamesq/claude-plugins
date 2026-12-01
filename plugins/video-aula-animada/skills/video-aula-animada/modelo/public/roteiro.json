@@ -9,7 +9,7 @@
    "rotulos": [{"em": 2.4, "texto": "ventrículo esquerdo", "x": 0.716, "y": 0.703},
                {"em": 6.3, "texto": "aorta", "x": 0.654, "y": 0.124}],
    "legenda": "Por dentro, o sangue que vai para o corpo sai do ventrículo esquerdo, a câmara de parede mais grossa, e segue pela aorta."},
-  {"tipo": "conta", "duracao": 14, "titulo": "Volume sistólico",
+  {"tipo": "conta", "duracao": 14, "titulo": "Volume sistólico (1)",
    "linhas": [{"em": 1, "texto": "VS = VDF − VSF"},
               {"em": 4, "texto": "VDF (diástole) = 120 mL"},
               {"em": 8, "texto": "VSF (sístole) = 50 mL"},
@@ -36,6 +36,6 @@
   {"tipo": "fecho", "duracao": 6,
    "linhas": [{"em": 0, "texto": "Débito cardíaco"},
               {"em": 0.3, "texto": "Ilustrações do coração geradas por IA (Nano Banana)"},
-              {"em": 0.6, "texto": "Valores de referência para adulto em repouso: Hall JE, Hall ME. Guyton e Hall: tratado de fisiologia médica. 14a ed. Rio de Janeiro: GEN Guanabara Koogan; 2021."}]}
+              {"em": 0.6, "texto": "Referência: 1. Hall JE, Hall ME. Guyton e Hall: tratado de fisiologia médica. 14a ed. Rio de Janeiro: GEN Guanabara Koogan; 2021."}]}
  ]
 }

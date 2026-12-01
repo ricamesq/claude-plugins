@@ -1,10 +1,12 @@
 // Narração automática e gratuita, com a voz do próprio computador: a primeira voz pt-BR instalada no Windows
-// (em geral Microsoft Maria) ou no Mac (por exemplo Luciana). Para cada cena com legenda, grava um WAV, põe o campo
-// "audio" na cena e ajusta "duracao" para caber a fala (duração do áudio mais uma pausa), sem encurtar a cena antes
-// do último elemento que entra nela. Não precisa de internet nem de chave.
+// (em geral Microsoft Maria). No Mac o caminho existe (comando say), mas ainda não foi testado. Para cada cena com
+// legenda, grava um WAV, põe o campo "audio" na cena e ajusta "duracao" para caber a fala (duração do áudio mais uma
+// pausa), sem encurtar a cena antes do último elemento que entra nela. Não precisa de internet nem de chave.
 //
 // Tudo é gerado numa pasta de rascunho; só quando todas as cenas dão certo o roteiro e os áudios são trocados.
-// Cada execução guarda o roteiro anterior em public/roteiros-anteriores/roteiro-AAAAMMDD-HHMMSS.json.
+// Antes da troca, o roteiro e a pasta public/narracao atuais vão para narracoes-anteriores/<data>-<código>/, de onde
+// podem ser devolvidos copiando de volta. Se a troca falhar no meio, o que já foi trocado é desfeito.
+// Uma trava impede duas narrações ao mesmo tempo no mesmo projeto.
 //
 // Uso: npm run narracao   (depois, npm run video)
 import {execFileSync} from 'node:child_process';
@@ -16,6 +18,8 @@ import {join} from 'node:path';
 const PAUSA = 0.8; // segundos de silêncio depois de cada fala
 const ROTEIRO = join('public', 'roteiro.json');
 const PASTA = join('public', 'narracao');
+const ANTERIORES = 'narracoes-anteriores'; // fora de public/, para não entrar no vídeo
+const TRAVA = '.narracao-em-andamento';
 
 // erro com mensagem para o aluno: sai com código próprio depois de limpar o rascunho
 class Aviso extends Error { constructor(msg, codigo = 2) { super(msg); this.codigo = codigo; } }
@@ -73,6 +77,7 @@ const falaWindows = (texto, saida, tmp) => {
 	}
 };
 
+// caminho do Mac: escrito conforme a documentação do comando say, ainda não testado em um Mac
 let vozMac = null;
 const falaMac = (texto, saida, tmp) => {
 	if (vozMac === null) {
@@ -92,7 +97,8 @@ const falaMac = (texto, saida, tmp) => {
 
 const fala = process.platform === 'win32' ? falaWindows : process.platform === 'darwin' ? falaMac : null;
 if (!fala) {
-	console.error('A narração automática funciona no Windows e no Mac. Neste sistema, grave a própria voz.');
+	console.error('A narração automática foi testada no Windows (no Mac existe, mas ainda não foi testada). ' +
+		'Neste sistema, grave a própria voz.');
 	process.exit(2);
 }
 
@@ -102,16 +108,38 @@ if (roteiro.narracao) {
 	console.error('O roteiro já tem uma narração gravada ("narracao"). Tire esse campo para usar a automática.');
 	process.exit(2);
 }
+if (!Array.isArray(roteiro.cenas) || roteiro.cenas.length === 0) {
+	console.error('O roteiro não tem a lista "cenas".');
+	process.exit(2);
+}
 
-const tmp = mkdtempSync(join('public', '.narracao-rascunho-'));
+// trava: mkdir falha se a pasta já existe, então só uma execução passa daqui
 try {
+	mkdirSync(TRAVA);
+} catch (e) {
+	if (e.code !== 'EEXIST') throw e;
+	console.error(`Já há uma narração em andamento neste projeto. Se não houver (por exemplo, o computador desligou ` +
+		`no meio), apague a pasta ${TRAVA} e rode de novo.`);
+	process.exit(2);
+}
+
+let tmp = null;
+try {
+	tmp = mkdtempSync('.narracao-rascunho-');
 	const novas = join(tmp, 'narracao');
 	mkdirSync(novas);
 	let total = 0;
 	const cenas = roteiro.cenas.map((c, i) => {
 		const n = {...c};
 		const texto = textoDaCena(n);
-		if (!texto) { delete n.audio; total += n.duracao; return n; }
+		if (!texto) {
+			if (!(Number(n.duracao) > 0)) {
+				sai(`A cena ${i + 1} não tem legenda nem "duracao". Ponha a legenda ou a duração em segundos.`);
+			}
+			delete n.audio;
+			total += Number(n.duracao);
+			return n;
+		}
 		const nome = `cena-${String(i + 1).padStart(2, '0')}.wav`;
 		fala(texto, join(novas, nome), tmp);
 		const segundos = duracaoWav(join(novas, nome));
@@ -122,24 +150,40 @@ try {
 		console.log(`cena ${i + 1}: ${segundos.toFixed(1)} s de fala, cena com ${n.duracao} s`);
 		return n;
 	});
-
-	// tudo deu certo: guarda o roteiro anterior e troca roteiro e áudios
-	const anteriores = join('public', 'roteiros-anteriores');
-	mkdirSync(anteriores, {recursive: true});
-	const d = new Date(), z = (n) => String(n).padStart(2, '0');
-	const agora = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
-	copyFileSync(ROTEIRO, join(anteriores, `roteiro-${agora}.json`));
 	const novoRoteiro = join(tmp, 'roteiro.json');
 	writeFileSync(novoRoteiro, JSON.stringify({...roteiro, cenas}, null, '\t') + '\n', 'utf8');
-	if (existsSync(PASTA)) rmSync(PASTA, {recursive: true});
-	renameSync(novas, PASTA);
-	renameSync(novoRoteiro, ROTEIRO);
-	console.log(`Narração pronta: ${total.toFixed(1)} s de vídeo. Roteiro anterior em ${anteriores}. ` +
+
+	// tudo deu certo: guarda roteiro e áudios atuais numa pasta exclusiva e troca
+	mkdirSync(ANTERIORES, {recursive: true});
+	const d = new Date(), z = (n) => String(n).padStart(2, '0');
+	const agora = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+	const copia = mkdtempSync(join(ANTERIORES, `${agora}-`));
+	copyFileSync(ROTEIRO, join(copia, 'roteiro.json'));
+	let guardada = false, trocada = false;
+	try {
+		if (existsSync(PASTA)) { renameSync(PASTA, join(copia, 'narracao')); guardada = true; }
+		renameSync(novas, PASTA); trocada = true;
+		renameSync(novoRoteiro, ROTEIRO);
+	} catch (e) {
+		let desfeito = true;
+		try {
+			if (trocada) renameSync(PASTA, novas);
+			if (guardada) renameSync(join(copia, 'narracao'), PASTA);
+			rmSync(copia, {recursive: true, force: true}); // nada mudou: a cópia não é necessária
+		} catch { desfeito = false; }
+		sai(desfeito
+			? `Não foi possível trocar os arquivos (${e.code ?? e.message}); nada mudou. Feche programas que estejam ` +
+				'usando a pasta public/narracao (player, sincronização de nuvem) e rode de novo.'
+			: `A troca falhou no meio (${e.code ?? e.message}). O roteiro e os áudios anteriores estão em ${copia}: ` +
+				'copie roteiro.json para public/ e a pasta narracao para public/ para voltar ao estado anterior.', 4);
+	}
+	console.log(`Narração pronta: ${total.toFixed(1)} s de vídeo. Roteiro e áudios anteriores em ${copia}. ` +
 		'Agora gere o vídeo com npm run video.');
 } catch (e) {
 	if (!(e instanceof Aviso)) throw e;
 	console.error(e.message);
 	process.exitCode = e.codigo;
 } finally {
-	rmSync(tmp, {recursive: true, force: true});
+	if (tmp) rmSync(tmp, {recursive: true, force: true});
+	rmSync(TRAVA, {recursive: true, force: true});
 }
